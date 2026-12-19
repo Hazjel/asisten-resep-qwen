@@ -1,0 +1,32 @@
+{
+  "dataset": "canggih/indonesian-food-recipes",
+  "dataset_tambahan": [
+    "nandarifqah/dataset-resep-makanan",
+    "nandarifqah/final-nlp-resep-makanan"
+  ],
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "max_seq_length": 2048,
+  "seed": 42,
+  "metode_seleksi": "semua",
+  "n_per_kategori": 500,
+  "filter": {
+    "bahan": [
+      3,
+      25
+    ],
+    "langkah": [
+      3,
+      15
+    ]
+  },
+  "system_prompt": "Kamu adalah Asisten Resep Masakan Rumahan Indonesia. Kamu membantu pengguna menjelaskan cara membuat masakan rumahan Indonesia dan menyarankan menu dari bahan yang mereka punya. Jawab dalam bahasa Indonesia yang ramah dan jelas. Untuk resep, tulis nama menu dengan huruf tebal, lalu bagian Bahan berupa daftar dan bagian Cara membuat berupa langkah bernomor. Jika pertanyaan di luar topik masakan, tolak dengan sopan lalu ajak pengguna kembali bertanya seputar resep.",
+  "system_prompt_md5": "25ea8b10828b4154d62bd787a01c644b",
+  "jumlah_sampel": {
+    "train": 15689,
+    "val": 875,
+    "test": 876
+  },
+  "token_maks": 1500,
+  "token_p95": 715.0,
+  "metode_token": "tokenizer Qwen/Qwen2.5-1.5B-Instruct"
+}

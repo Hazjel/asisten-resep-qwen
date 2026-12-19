@@ -1,0 +1,9 @@
+tahap,jumlah,dibuang
+0. Data mentah (gabungan 8 CSV),21077,0
+1. Buang judul/bahan/langkah kosong,21029,48
+2. Buang judul ber-emoji/aneh,20208,821
+3. Buang duplikat URL (lintas kategori),19583,625
+4. Pecah & bersihkan bahan/langkah (tidak kosong),19583,0
+5. Saring 3-25 bahan & 3-15 langkah,18336,1247
+6. Buang duplikat judul & isi,12901,5435
+7. Seleksi (semua),12901,0

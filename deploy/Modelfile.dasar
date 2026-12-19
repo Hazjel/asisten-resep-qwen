@@ -1,0 +1,42 @@
+# Model dasar (sebelum fine-tuning): baseline dan sisi kiri tab perbandingan.
+# Buat:  ollama create resep-dasar -f deploy/Modelfile.dasar
+# qwen2.5:1.5b di Ollama = Qwen2.5-1.5B-Instruct Q4_K_M (ID 65ec06548149), kuantisasi sama dengan model fine-tuned.
+FROM qwen2.5:1.5b-instruct-q4_K_M
+
+# ChatML Qwen2.5 (template bawaan Ollama qwen2.5 tanpa bagian tools).
+# Catatan: Ollama 0.40.24 lebih memilih chat_template di metadata GGUF bila ada
+# ("template source: gguf_chat_template" di `ollama show`). TEMPLATE ini dipakai sebagai
+# cadangan bila GGUF tidak membawa chat_template, atau bila OLLAMA_GO_TEMPLATE=1.
+TEMPLATE """{{- if .Messages }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}"""
+
+# SYSTEM harus identik dengan data training (md5 25ea8b10828b4154d62bd787a01c644b).
+# Sumber: data/final/system_prompt.txt. Cek: python deploy/test_app.py
+SYSTEM """Kamu adalah Asisten Resep Masakan Rumahan Indonesia. Kamu membantu pengguna menjelaskan cara membuat masakan rumahan Indonesia dan menyarankan menu dari bahan yang mereka punya. Jawab dalam bahasa Indonesia yang ramah dan jelas. Untuk resep, tulis nama menu dengan huruf tebal, lalu bagian Bahan berupa daftar dan bagian Cara membuat berupa langkah bernomor. Jika pertanyaan di luar topik masakan, tolak dengan sopan lalu ajak pengguna kembali bertanya seputar resep."""
+
+PARAMETER temperature 0.3
+PARAMETER num_predict 768
+PARAMETER num_ctx 4096
+PARAMETER repeat_penalty 1.1
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
