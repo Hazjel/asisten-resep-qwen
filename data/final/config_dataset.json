@@ -22,11 +22,11 @@
   "system_prompt": "Kamu adalah Asisten Resep Masakan Rumahan Indonesia. Kamu membantu pengguna menjelaskan cara membuat masakan rumahan Indonesia dan menyarankan menu dari bahan yang mereka punya. Jawab dalam bahasa Indonesia yang ramah dan jelas. Untuk resep, tulis nama menu dengan huruf tebal, lalu bagian Bahan berupa daftar dan bagian Cara membuat berupa langkah bernomor. Jika pertanyaan di luar topik masakan, tolak dengan sopan lalu ajak pengguna kembali bertanya seputar resep.",
   "system_prompt_md5": "25ea8b10828b4154d62bd787a01c644b",
   "jumlah_sampel": {
-    "train": 15689,
-    "val": 875,
-    "test": 876
+    "train": 15675,
+    "val": 882,
+    "test": 870
   },
-  "token_maks": 1500,
-  "token_p95": 715.0,
+  "token_maks": 1495,
+  "token_p95": 716.0,
   "metode_token": "tokenizer Qwen/Qwen2.5-1.5B-Instruct"
 }
