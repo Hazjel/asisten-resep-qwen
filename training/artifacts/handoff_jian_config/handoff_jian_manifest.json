@@ -1,0 +1,30 @@
+{
+  "experiment_name": "exp01_qwen25_1.5b_qlora_r16_a16_lr2e4",
+  "base_model_hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "unsloth_model_id": "unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit",
+  "chat_template_name": "qwen-2.5",
+  "system_prompt_md5": "25ea8b10828b4154d62bd787a01c644b",
+  "lora_r": 16,
+  "lora_alpha": 16,
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "recommended_inference": {
+    "temperature": 0.3,
+    "top_p": 0.9,
+    "repeat_penalty": 1.05,
+    "num_ctx": 2048,
+    "num_predict": 768,
+    "stop": [
+      "<|im_end|>",
+      "<|im_start|>"
+    ]
+  },
+  "adapter_dir": "lora_adapter/"
+}

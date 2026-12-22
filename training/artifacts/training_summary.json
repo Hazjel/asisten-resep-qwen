@@ -1,0 +1,17 @@
+{
+  "experiment_name": "exp01_qwen25_1.5b_qlora_r16_a16_lr2e4",
+  "backend": "transformers_peft_bnb",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "peak_vram_gb": 10.301,
+  "train_duration_sec": 11172.6,
+  "train_samples": 15675,
+  "val_samples": 882,
+  "trainable_params": 18464768,
+  "total_params": 907081216,
+  "trainable_pct": 2.0356,
+  "final_train_loss": 1.136654815673828,
+  "best_eval_loss": 1.144460678100586,
+  "best_eval_step": 1960,
+  "best_model_checkpoint": "E:\\genai\\uas\\asisten-resep-qwen\\training\\outputs\\run_01_qwen25_1.5b\\checkpoints\\checkpoint-1960",
+  "system_prompt_md5": "25ea8b10828b4154d62bd787a01c644b"
+}

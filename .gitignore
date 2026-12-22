@@ -9,3 +9,4 @@ models/
 outputs/
 .env
 dataset_resep_indonesia.zip
+unsloth_compiled_cache/
