@@ -135,9 +135,9 @@ Setelah training selesai, checkpoint terbaik (`checkpoint-1960`) dijalankan pada
 - **Serah-terima ke QA / Laporan** (tersedia di `training/artifacts/` untuk Git dan di `training/outputs/run_01_qwen25_1.5b/handoff_qa/`):
   - `baseline_50_soal.csv`, `finetuned_50_soal.csv`, `perbandingan_sebelum_sesudah.csv`, dan `lembar_skor_manual_terisi.csv`
   - `training_loss_log.csv`, `kurva_loss.png`, `tabel_hyperparameter.csv`, `tabel_hyperparameter.md`, `training_summary.json`
-- **Serah-terima ke Jian (Deployment)**:
-  - Bobot adapter lengkap (`training/outputs/run_01_qwen25_1.5b/handoff_jian/lora_adapter/`, termasuk `adapter_model.safetensors` 73,9 MB — dibagikan via Google Drive / Hugging Face Hub)
-  - File kontrak ringan (ikut ter-track di `training/artifacts/handoff_jian_config/`): `system_prompt.txt` (MD5 `25ea8b10828b4154d62bd787a01c644b`), `chat_template_qwen25.jinja`, `Modelfile_template.txt`, `handoff_jian_manifest.json`, dan `adapter_config.json`.
+- **Serah-terima Deployment (`handoff_deploy/`)**:
+  - Bobot adapter lengkap (`training/outputs/run_01_qwen25_1.5b/handoff_deploy/lora_adapter/`, termasuk `adapter_model.safetensors` 73,9 MB — dibagikan via Google Drive / Hugging Face Hub)
+  - File kontrak ringan (ikut ter-track di `training/artifacts/handoff_config/`): `system_prompt.txt` (MD5 `25ea8b10828b4154d62bd787a01c644b`), `chat_template_qwen25.jinja`, `Modelfile_template.txt`, `deployment_manifest.json`, dan `adapter_config.json`.
 
 ## 7. Checklist Screenshot Wajib untuk Laporan
 

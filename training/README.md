@@ -26,18 +26,18 @@ Folder ini berisi notebook dan skrip pendukung untuk eksperimen **baseline infer
      - **Tahap 5–6**: Konfigurasi LoRA (`r=16`, `alpha=16`, semua 7 linear layers), aktifkan `train_on_responses_only`, verifikasi masking token label `-100`, lalu jalankan training QLoRA sambil memantau train & validation loss.
      - **Tahap 7**: Ekspor `training_loss_log.csv`, `kurva_loss.png`, dan `tabel_hyperparameter.csv/.md`.
      - **Tahap 8**: Jalankan inferensi **model fine-tuned** ke 50 soal uji yang sama → simpan `finetuned_50_soal.csv`, `perbandingan_sebelum_sesudah.csv`, dan `lembar_skor_manual_terisi.csv`.
-     - **Tahap 9**: Simpan paket serah-terima untuk Jian (`lora_adapter/`, `system_prompt.txt`, `chat_template_qwen25.jinja`, `Modelfile_template.txt`, `handoff_jian_manifest.json`) + opsional ekspor GGUF `q4_k_m`.
+     - **Tahap 9**: Simpan paket serah-terima deployment (`lora_adapter/`, `system_prompt.txt`, `chat_template_qwen25.jinja`, `Modelfile_template.txt`, `deployment_manifest.json`) + opsional ekspor GGUF `q4_k_m`.
 3. **Ambil screenshot penting untuk laporan**:
    - Output GPU (`nvidia-smi`), verifikasi dataset, contoh masking `train_on_responses_only`, log training per step/epoch, grafik `kurva_loss.png`, contoh perbandingan jawaban sebelum vs sesudah, serta setiap error yang muncul beserta solusinya.
 
 ## Daftar Artefak Serah-Terima
 
-### 1. Ke Jian (Deployment & Integration)
-- `handoff_jian/lora_adapter/` (atau link Hugging Face Hub / Google Drive; jangan commit file `.safetensors` besar ke Git)
-- `handoff_jian/system_prompt.txt` (MD5 harus `25ea8b10828b4154d62bd787a01c644b`)
-- `handoff_jian/chat_template_qwen25.jinja`
-- `handoff_jian/Modelfile_template.txt`
-- `handoff_jian/handoff_jian_manifest.json`
+### 1. Paket Deployment (`handoff_deploy/`)
+- `handoff_deploy/lora_adapter/` (dibagikan via Google Drive / Hugging Face Hub; jangan commit file `.safetensors` besar ke Git)
+- `handoff_deploy/system_prompt.txt` (MD5 harus `25ea8b10828b4154d62bd787a01c644b`)
+- `handoff_deploy/chat_template_qwen25.jinja`
+- `handoff_deploy/Modelfile_template.txt`
+- `handoff_deploy/deployment_manifest.json`
 
 ### 2. Ke QA / Laporan (Mikhael / Anggota ke-4)
 - `handoff_qa/baseline_50_soal.csv`
