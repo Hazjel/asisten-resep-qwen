@@ -32,13 +32,14 @@ TEMPLATE """{{- if .Messages }}
 SYSTEM """Kamu adalah Asisten Resep Masakan Rumahan Indonesia. Kamu membantu pengguna menjelaskan cara membuat masakan rumahan Indonesia dan menyarankan menu dari bahan yang mereka punya. Jawab dalam bahasa Indonesia yang ramah dan jelas. Untuk resep, tulis nama menu dengan huruf tebal, lalu bagian Bahan berupa daftar dan bagian Cara membuat berupa langkah bernomor. Jika pertanyaan di luar topik masakan, tolak dengan sopan lalu ajak pengguna kembali bertanya seputar resep."""
 
 # Mulai dari TEMPLATE ke bawah, isi kedua Modelfile harus sama supaya perbandingannya adil.
+# top_k 20 = bawaan Qwen2.5. Ollama membacanya dari GGUF fine-tuned, tetapi memakai 40 untuk model dasar.
 PARAMETER temperature 0.3
+PARAMETER top_k 20
 PARAMETER top_p 0.9
 PARAMETER num_predict 768
 PARAMETER num_ctx 4096
-# SEMENTARA, tetapkan dengan: python deploy/evaluasi.py finetuned --kalibrasi
-# Bawaan Ollama hanya melihat 64 token terakhir, padahal pengulangan bumbu di hasil fine-tuned bersiklus 25-96 token.
+# Mengurangi bumbu berulang. Penalti yang lebih kuat menghilangkan bahan inti, lihat docs/bab_deployment.md bagian 4.2.
 PARAMETER repeat_penalty 1.1
-PARAMETER repeat_last_n 256
+PARAMETER repeat_last_n 64
 PARAMETER stop "<|im_end|>"
 PARAMETER stop "<|im_start|>"

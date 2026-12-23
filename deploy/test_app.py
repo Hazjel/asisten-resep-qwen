@@ -24,6 +24,9 @@ badan = [re.split(r"^FROM .*$", (HERE / n).read_text(encoding="utf-8"), flags=re
          for n in ["Modelfile.dasar", "Modelfile.finetuned"]]
 assert badan[0] == badan[1], "isi Modelfile selain FROM harus sama"
 assert md5(re.search(r'^SYSTEM """(.*?)"""', badan[0], re.S | re.M).group(1)) == MD5_TRAINING
+PARAMETER = set(re.findall(r"^PARAMETER (\S+) (.+?)\s*$", badan[0], re.M))
+# GGUF fine-tuned membawa general.sampling.* yang ikut dibaca Ollama, GGUF model dasar tidak. Jadi semua ditulis.
+assert {"temperature", "top_k", "top_p", "repeat_penalty", "repeat_last_n"} <= {nama for nama, _ in PARAMETER}
 print("1. Modelfile: OK")
 
 # 2. Riwayat Gradio (str atau list blok) -> pesan Ollama; statistik dan giliran gagal dibuang.
@@ -37,6 +40,8 @@ print("2. Riwayat chat: OK")
 
 # 3. Uji 50 soal: skor benar, lembar skor terisi tanpa menghapus kolom model lain.
 RESEP = "**Tahu**\n\nBahan:\n- tahu\n\nCara membuat:\n1. Goreng."
+assert evaluasi.berulang(RESEP + "\n2. Tiriskan.\n3. Goreng.") and not evaluasi.berulang(RESEP)
+assert evaluasi.bahan_lengkap("resep tahu", RESEP, RESEP) and not evaluasi.bahan_lengkap("resep tahu", RESEP, "- tempe")
 with tempfile.TemporaryDirectory() as d:
     d = Path(d)
     (d / "evaluasi").mkdir()
@@ -116,6 +121,8 @@ for model in klien.MODELS.values():
         continue
     assert rincian["details"]["quantization_level"] == "Q4_K_M", rincian["details"]
     assert md5(rincian["system"]) == MD5_TRAINING, "SYSTEM beda, ulangi ollama create"
+    terpasang = {tuple(x.split(None, 1)) for x in rincian["parameters"].splitlines()}
+    assert terpasang == PARAMETER, f"{model}: parameter beda dengan Modelfile, ulangi ollama create"
     with klien._kirim("/api/chat", {"model": model, "messages": chat, "stream": False, "_debug_render_only": True}, 120) as r:
         prompt = json.load(r).get("_debug_info", {}).get("rendered_template")
     harus = template.render(messages=[{"role": "system", "content": system}, *chat], add_generation_prompt=True)

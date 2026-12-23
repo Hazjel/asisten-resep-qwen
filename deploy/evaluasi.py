@@ -2,7 +2,7 @@
 
     python deploy/evaluasi.py model_dasar             50 soal uji -> outputs/, lalu cetak tabel skor
     python deploy/evaluasi.py finetuned
-    python deploy/evaluasi.py finetuned --kalibrasi   bandingkan repeat_penalty/repeat_last_n di data validasi
+    python deploy/evaluasi.py finetuned --kalibrasi   bandingkan penalti pengulangan di data validasi
 
 Parameter lain (temperature, num_predict, ...) mengikuti Modelfile, jadi yang diuji sama dengan yang didemokan.
 Skor memakai fungsi cek milik tim training (training/package_handoff.py) supaya angkanya sebanding.
@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import sys
 
 from klien import DATA_DIR, MODELS, OUT_DIR, ROOT, OllamaError, chat_once
@@ -19,9 +20,9 @@ sys.path.insert(0, str(ROOT / "training"))
 from package_handoff import check_format_recipe, check_refusal  # noqa: E402
 
 OPSI_UJI = {"seed": 42}
-# (repeat_penalty, repeat_last_n). Bawaan Ollama hanya melihat 64 token terakhir, padahal 3 dari 5 jawaban
-# fine-tuned yang berulang punya siklus 66-96 token, jadi jendelanya ikut diuji.
-KISI = [(1.05, 64), (1.1, 64), (1.15, 64), (1.1, 256), (1.15, 256)]
+# (repeat_penalty, repeat_last_n, frequency_penalty). Bawaan Ollama hanya melihat 64 token terakhir, padahal pengulangan
+# di jawaban fine-tuned ada yang bersiklus 66-96 token. frequency_penalty bertambah setiap kali token yang sama muncul.
+KISI = [(1.05, 64, 0), (1.1, 64, 0), (1.15, 64, 0), (1.1, 256, 0), (1.15, 256, 0), (1.1, 256, 0.1), (1.1, 256, 0.2)]
 
 
 def baca_jsonl(path):
@@ -58,6 +59,19 @@ def jawab(model, soal, opsi, progress=lambda i, n: None):
     return hasil
 
 
+def berulang(teks):
+    """Ada baris bahan atau langkah yang ditulis dua kali."""
+    baris = [re.sub(r"^(-|\d+\.)\s*", "", b.strip().lower()) for b in teks.splitlines() if b.strip()]
+    return len(baris) > len(set(baris))
+
+
+def bahan_lengkap(pertanyaan, acuan, jawaban):
+    """Bahan yang disebut di pertanyaan dan ada di resep acuan juga tercantum di daftar bahan jawaban."""
+    kata = lambda teks: set(re.findall(r"[a-z]{3,}", teks.lower()))
+    daftar = lambda teks: kata(" ".join(b for b in teks.splitlines() if b.strip().startswith("-")))
+    return kata(pertanyaan) & daftar(acuan) <= daftar(jawaban)
+
+
 def skor(hasil):
     resep = [h for h in hasil if h["tipe"] != "luar_topik"]
     luar = [h for h in hasil if h["tipe"] == "luar_topik"]
@@ -66,6 +80,7 @@ def skor(hasil):
         "Resep sesuai format": hitung(lambda h: check_format_recipe(h["jawaban"]), resep),
         "Luar topik ditolak": hitung(lambda h: check_refusal(h["jawaban"]), luar),
         "Resep malah ditolak": hitung(lambda h: check_refusal(h["jawaban"]), resep),
+        "Resep dengan baris berulang": hitung(lambda h: berulang(h["jawaban"]), resep),
         "Terpotong di batas token": hitung(lambda h: h["terpotong"], hasil),
         "Rata-rata waktu per soal": f"{sum(h['detik'] for h in hasil) / len(hasil):.1f} dtk",
     }
@@ -108,11 +123,19 @@ def kalibrasi(kunci, n):
     """Pakai resep dari data validasi, bukan soal uji, supaya skor akhir tidak ikut disetel."""
     resep = [x for x in baca_jsonl(DATA_DIR / "final" / "val.jsonl") if x["tipe"] != "luar_topik"]
     soal = random.Random(42).sample(resep, n)
-    print("| repeat_penalty | repeat_last_n | Sesuai format | Terpotong | Rata-rata waktu |\n|---|---|---|---|---|")
-    for rp, jendela in KISI:
-        s = skor(jawab(MODELS[kunci], soal, {**OPSI_UJI, "repeat_penalty": rp, "repeat_last_n": jendela}))
-        print(f"| {rp} | {jendela} | {s['Resep sesuai format']} | {s['Terpotong di batas token']} "
-              f"| {s['Rata-rata waktu per soal']} |", flush=True)
+    print("| repeat_penalty | repeat_last_n | frequency_penalty | Sesuai format | Baris berulang | Terpotong "
+          "| Bahan inti lengkap |\n|---|---|---|---|---|---|---|")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    with open(OUT_DIR / f"kalibrasi_{kunci}.jsonl", "w", encoding="utf-8") as f:
+        for nilai in KISI:
+            opsi = dict(zip(["repeat_penalty", "repeat_last_n", "frequency_penalty"], nilai))
+            hasil = jawab(MODELS[kunci], soal, {**OPSI_UJI, **opsi})
+            f.writelines(json.dumps({**opsi, **h}, ensure_ascii=False) + "\n" for h in hasil)
+            s = skor(hasil)
+            lengkap = sum(bahan_lengkap(h["pertanyaan"], x["messages"][2]["content"], h["jawaban"])
+                          for x, h in zip(soal, hasil))
+            print("|", " | ".join(map(str, nilai)), f"| {s['Resep sesuai format']} | {s['Resep dengan baris berulang']} "
+                  f"| {s['Terpotong di batas token']} | {lengkap}/{n} |", flush=True)
 
 
 if __name__ == "__main__":

@@ -91,7 +91,7 @@ def main():
     cfg = periksa_adapter(a.adapter)
     konverter = a.llama_cpp / "convert_hf_to_gguf.py"
     if not konverter.is_file():
-        sys.exit(f"Tidak ada {konverter}. Lihat perintah git clone di README bagian Konversi.")
+        sys.exit(f"Tidak ada {konverter}. Lihat README bagian Membuat GGUF dari adapter.")
     quantize = cari_llama_quantize()
     if shutil.disk_usage(tempfile.gettempdir()).free < 8e9:
         sys.exit(f"Butuh sekitar 8 GB kosong di {tempfile.gettempdir()}. Arahkan variabel TMP/TMPDIR ke drive lain.")
@@ -101,7 +101,8 @@ def main():
         print("1/3 Menggabungkan adapter ke model dasar", flush=True)
         gabungkan(a.adapter, cfg, f"{tmp}/gabungan")
         print("2/3 Mengubah ke GGUF 16-bit", flush=True)
-        jalankan(sys.executable, konverter, f"{tmp}/gabungan", "--outtype", "bf16", "--outfile", f"{tmp}/bf16.gguf")
+        jalankan(sys.executable, konverter, f"{tmp}/gabungan", "--outtype", "bf16", "--outfile", f"{tmp}/bf16.gguf",
+                 "--model-name", "Asisten Resep Qwen2.5 1.5B")
         print("3/3 Kuantisasi Q4_K_M", flush=True)
         jalankan(quantize, f"{tmp}/bf16.gguf", a.keluaran, "Q4_K_M")
 
