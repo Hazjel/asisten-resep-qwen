@@ -1,0 +1,123 @@
+"""Cek cepat:  python deploy/test_app.py
+
+Bagian 1-4 jalan tanpa Ollama. Bagian 5 memeriksa model yang sudah terpasang di Ollama laptop ini.
+"""
+import csv
+import hashlib
+import json
+import re
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import app
+import evaluasi
+import klien
+
+HERE = Path(__file__).parent
+MD5_TRAINING = "25ea8b10828b4154d62bd787a01c644b"  # system_prompt_md5 di training/artifacts/training_summary.json
+md5 = lambda teks: hashlib.md5(teks.encode()).hexdigest()
+
+# 1. SYSTEM sama dengan data training, dan kedua Modelfile hanya beda di FROM.
+badan = [re.split(r"^FROM .*$", (HERE / n).read_text(encoding="utf-8"), flags=re.M)[1]
+         for n in ["Modelfile.dasar", "Modelfile.finetuned"]]
+assert badan[0] == badan[1], "isi Modelfile selain FROM harus sama"
+assert md5(re.search(r'^SYSTEM """(.*?)"""', badan[0], re.S | re.M).group(1)) == MD5_TRAINING
+print("1. Modelfile: OK")
+
+# 2. Riwayat Gradio (str atau list blok) -> pesan Ollama; statistik dan giliran gagal dibuang.
+riwayat = [{"role": "user", "content": [{"type": "text", "text": "resep tahu"}]},
+           {"role": "assistant", "content": "**Tahu Goreng**" + app.FOOTER + "resep-dasar · 1.0 dtk"},
+           {"role": "user", "content": "gagal"}, {"role": "assistant", "content": app.GAGAL + "server mati"}]
+assert app.ke_pesan(riwayat, "lagi") == [{"role": "user", "content": "resep tahu"},
+                                         {"role": "assistant", "content": "**Tahu Goreng**"},
+                                         {"role": "user", "content": "lagi"}]
+print("2. Riwayat chat: OK")
+
+# 3. Uji 50 soal: skor benar, lembar skor terisi tanpa menghapus kolom model lain.
+RESEP = "**Tahu**\n\nBahan:\n- tahu\n\nCara membuat:\n1. Goreng."
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    (d / "evaluasi").mkdir()
+    soal = [{"no": i, "id": f"id{i}", "tipe": t, "messages": [{}, {"content": q}]}
+            for i, t, q in [(1, "cara_bikin", "tahu"), (2, "luar_topik", "politik")]]
+    (d / "evaluasi" / "soal_uji.jsonl").write_text("\n".join(map(json.dumps, soal)), encoding="utf-8")
+    (d / "evaluasi" / "lembar_skor_manual.csv").write_text(
+        "no,pertanyaan,jawaban_model_dasar,jawaban_finetuned\n1,tahu,,\n2,politik,,\n", encoding="utf-8")
+    asli = evaluasi.DATA_DIR, evaluasi.OUT_DIR, evaluasi.chat_once
+    evaluasi.DATA_DIR, evaluasi.OUT_DIR = d, d / "out"
+    (d / "out").mkdir()  # sisa hasil dari soal uji versi lama harus diabaikan
+    (d / "out" / "jawaban_model_dasar.jsonl").write_text('{"no": 1, "jawaban": "lama"}', encoding="utf-8")
+    (d / "out" / "lembar_skor_terisi.csv").write_text(
+        "no,pertanyaan,jawaban_model_dasar,jawaban_finetuned\n1,soal lama,lama,lama\n", encoding="utf-8")
+    assert "Belum ada hasil" in evaluasi.tabel_skor()
+    evaluasi.chat_once = lambda model, pesan, opsi: ("Jawabannya 42.", 1.0, {"eval_count": 768, "done_reason": "length"})
+    evaluasi.jalankan_soal_uji("model_dasar")
+    assert "| Resep sesuai format | 0/1 | belum diuji |" in evaluasi.tabel_skor()
+    evaluasi.chat_once = lambda model, pesan, opsi: (
+        RESEP if pesan[1]["content"] == "tahu" else "Maaf, di luar topik.", 1.0, {"done_reason": "stop"})
+    lembar = evaluasi.jalankan_soal_uji("finetuned")
+    for harus in ["| Resep sesuai format | 0/1 | 1/1 |", "| Luar topik ditolak | 0/1 | 1/1 |",
+                  "| Resep malah ditolak | 0/1 | 0/1 |", "| Terpotong di batas token | 2/2 | 0/2 |"]:
+        assert harus in evaluasi.tabel_skor(), evaluasi.tabel_skor()
+    with open(lembar, encoding="utf-8", newline="") as f:
+        baris = list(csv.DictReader(f))
+    assert [(b["pertanyaan"], b["jawaban_model_dasar"]) for b in baris] == [("tahu", "Jawabannya 42."),
+                                                                            ("politik", "Jawabannya 42.")]
+    assert baris[0]["jawaban_finetuned"] == RESEP
+    evaluasi.DATA_DIR, evaluasi.OUT_DIR, evaluasi.chat_once = asli
+print("3. Uji 50 soal dan skor: OK")
+
+# 4. Kegagalan Ollama menjadi petunjuk di UI, bukan kotak "Error".
+class OllamaPalsu(BaseHTTPRequestHandler):
+    def do_POST(self):
+        model = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["model"]
+        self.send_response(404 if model == "resep-finetuned" else 200)
+        self.end_headers()
+        self.wfile.write({"resep-finetuned": b'{"error":"not found"}', "putus": b'{"message":{"content":"Bah"}}\n',
+                          "rusak": b'{"error":"out of memory"}\n'}[model])
+
+    def log_message(self, *a):
+        pass
+
+
+server = HTTPServer(("127.0.0.1", 0), OllamaPalsu)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url_asli, klien.OLLAMA_URL = klien.OLLAMA_URL, f"http://127.0.0.1:{server.server_port}"
+klien.MODELS["finetuned"], model_asli = "resep-finetuned", klien.MODELS["finetuned"]
+for model, petunjuk in [("resep-finetuned", "ollama create resep-finetuned -f deploy/Modelfile.finetuned"),
+                        ("putus", "terputus di tengah jawaban"), ("rusak", "out of memory")]:
+    try:
+        klien.chat_once(model, [])
+        raise AssertionError(f"{model} seharusnya gagal")
+    except klien.OllamaError as e:
+        assert petunjuk in str(e), e
+server.shutdown()
+server.server_close()
+assert list(app.tanya("chat", "finetuned", [{"role": "user", "content": "x"}]))[-1].startswith(
+    app.GAGAL + "Tidak bisa terhubung ke Ollama")
+klien.OLLAMA_URL, klien.MODELS["finetuned"] = url_asli, model_asli
+print("4. Penanganan error: OK")
+
+# 5. Model di laptop ini: kuantisasi, SYSTEM, dan prompt yang benar-benar dikirim sama dengan saat training.
+from jinja2 import Environment  # noqa: E402  (ikut terpasang bersama Gradio)
+
+system = (klien.ROOT / "data" / "final" / "system_prompt.txt").read_text(encoding="utf-8")
+template = Environment(trim_blocks=True, lstrip_blocks=True).from_string(
+    (klien.ROOT / "training/artifacts/handoff_config/chat_template_qwen25.jinja").read_text(encoding="utf-8"))
+chat = [{"role": "user", "content": "Resep tahu dong."}, {"role": "assistant", "content": RESEP},
+        {"role": "user", "content": "Kalau tempe?"}]
+for model in klien.MODELS.values():
+    try:
+        rincian = klien.info(model)
+    except klien.OllamaError as e:
+        print(f"5. {model}: DILEWATI. {e}")
+        continue
+    assert rincian["details"]["quantization_level"] == "Q4_K_M", rincian["details"]
+    assert md5(rincian["system"]) == MD5_TRAINING, "SYSTEM beda, ulangi ollama create"
+    with klien._kirim("/api/chat", {"model": model, "messages": chat, "stream": False, "_debug_render_only": True}, 120) as r:
+        prompt = json.load(r).get("_debug_info", {}).get("rendered_template")
+    harus = template.render(messages=[{"role": "system", "content": system}, *chat], add_generation_prompt=True)
+    assert prompt == harus, f"Prompt beda dengan training:\n{prompt!r}\n{harus!r}"
+    print(f"5. {model}: OK (Q4_K_M, SYSTEM dan prompt sama dengan training)")

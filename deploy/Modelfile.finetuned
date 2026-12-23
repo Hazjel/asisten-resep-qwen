@@ -1,0 +1,44 @@
+# Model hasil fine-tuning: adapter QLoRA Exp 01 yang sudah digabung dan dikuantisasi Q4_K_M.
+# GGUF dibuat dengan deploy/konversi_gguf.py (atau unduh dari kelompok), taruh di folder models/.
+#   ollama create resep-finetuned -f deploy/Modelfile.finetuned
+FROM ../models/asisten-resep-qwen25-1.5b-q4_k_m.gguf
+
+# ChatML Qwen2.5. Ollama 0.40 memakai chat_template dari dalam GGUF ("template source: gguf_chat_template"
+# di `ollama show`); TEMPLATE ini cadangan untuk Ollama versi lama. Keduanya menghasilkan prompt yang sama.
+TEMPLATE """{{- if .Messages }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}"""
+
+# Harus sama persis dengan data/final/system_prompt.txt (md5 25ea8b10828b4154d62bd787a01c644b).
+SYSTEM """Kamu adalah Asisten Resep Masakan Rumahan Indonesia. Kamu membantu pengguna menjelaskan cara membuat masakan rumahan Indonesia dan menyarankan menu dari bahan yang mereka punya. Jawab dalam bahasa Indonesia yang ramah dan jelas. Untuk resep, tulis nama menu dengan huruf tebal, lalu bagian Bahan berupa daftar dan bagian Cara membuat berupa langkah bernomor. Jika pertanyaan di luar topik masakan, tolak dengan sopan lalu ajak pengguna kembali bertanya seputar resep."""
+
+# Mulai dari TEMPLATE ke bawah, isi kedua Modelfile harus sama supaya perbandingannya adil.
+PARAMETER temperature 0.3
+PARAMETER top_p 0.9
+PARAMETER num_predict 768
+PARAMETER num_ctx 4096
+# SEMENTARA, tetapkan dengan: python deploy/evaluasi.py finetuned --kalibrasi
+# Bawaan Ollama hanya melihat 64 token terakhir, padahal pengulangan bumbu di hasil fine-tuned bersiklus 25-96 token.
+PARAMETER repeat_penalty 1.1
+PARAMETER repeat_last_n 256
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"

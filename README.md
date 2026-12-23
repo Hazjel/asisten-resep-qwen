@@ -1,42 +1,135 @@
-# Asisten Resep Masakan Rumahan Indonesia (Proyek 2 Fine-Tuning Local LLM, Kelompok 5)
+# Asisten Resep Masakan Rumahan Indonesia
 
-Fase saat ini: **pemrosesan data**. Fine-tuning dan deployment menyusul.
+Chatbot resep yang berjalan sepenuhnya di laptop, tanpa API berbayar. Model dasarnya Qwen2.5-1.5B-Instruct, di-fine-tune dengan QLoRA pada resep Cookpad, lalu dijalankan lewat Ollama dengan UI Gradio.
 
-Isi repo:
+Proyek 2 Fine-Tuning Local LLM, Kelompok 5: Mikhael (data dan evaluasi), Reevanza Abel (fine-tuning), Jian Hazel Sitorus (deployment).
+
+> **Status 23 Desember 2026.** Data, training, dan aplikasi sudah ada. File GGUF hasil fine-tuning belum dibuat karena bobot adapter belum dibagikan, jadi untuk sementara baru model dasar yang bisa dijalankan.
+
+![Tampilan aplikasi](docs/assets/dep01_ui_awal.png)
+
+## Menjalankan demo
+
+Yang dibutuhkan: [Ollama](https://ollama.com/download) 0.40 ke atas, Python 3.11 ke atas, dan sekitar 3 GB ruang kosong di luar Ollama. GPU tidak wajib: satu jawaban selesai dalam 2 detik di RTX 3060 Laptop, atau 8–12 detik di CPU saja. Diuji di Windows 11 dengan Ollama 0.40.25.
+
+Semua perintah dijalankan dari folder repo.
+
+1. Ambil repo.
+
+   ```
+   git clone https://github.com/Hazjel/asisten-resep-qwen
+   cd asisten-resep-qwen
+   ```
+
+2. Buka aplikasi Ollama, lalu pasang model dasar.
+
+   ```
+   ollama pull qwen2.5:1.5b-instruct-q4_K_M
+   ollama create resep-dasar -f deploy/Modelfile.dasar
+   ```
+
+3. Pasang model fine-tuned. Buat folder `models/`, taruh `asisten-resep-qwen25-1.5b-q4_k_m.gguf` di dalamnya, lalu jalankan perintah di bawah. Lewati langkah ini selama file GGUF belum tersedia.
+
+   ```
+   ollama create resep-finetuned -f deploy/Modelfile.finetuned
+   ```
+
+4. Pasang UI dan jalankan.
+
+   ```
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r deploy/requirements.txt
+   .venv\Scripts\python deploy/app.py
+   ```
+
+   Buka http://127.0.0.1:7860. Di Linux/macOS, ganti `.venv\Scripts\python` dengan `.venv/bin/python`.
+
+5. Periksa pemasangannya. Semua bagian harus `OK`; `DILEWATI` berarti modelnya belum dibuat di Ollama.
+
+   ```
+   .venv\Scripts\python deploy/test_app.py
+   ```
+
+UI-nya punya tiga tab: **Chat** (dengan riwayat dan 8 pertanyaan contoh), **Perbandingan** (satu pertanyaan ke model dasar dan fine-tuned), dan **Uji 50 soal** (skor otomatis sebelum dan sesudah). Naskah demo ada di [docs/bab_deployment.md](docs/bab_deployment.md).
+
+## Kalau ada masalah
+
+| Gejala | Solusi |
+|---|---|
+| `Tidak bisa terhubung ke Ollama` | Buka aplikasi Ollama atau jalankan `ollama serve` |
+| `Model resep-… belum ada di Ollama` | Jalankan perintah `ollama create` yang tertulis di pesan itu, dari folder repo |
+| `Error: 400 Bad Request: invalid model name` saat `ollama create resep-finetuned` | File GGUF belum ada di `models/` atau namanya berbeda dari langkah 3 |
+| `Error: no Modelfile or safetensors files found` | Perintahnya dijalankan dari folder lain. Pindah dulu ke folder repo |
+| Jawaban pertama lama | Ollama sedang memuat model. Panaskan dulu: `ollama run resep-finetuned "halo"` |
+| Jawaban makin lama makin lambat | Laptop kepanasan. Pasang charger, tutup aplikasi berat, beri jeda. Cek dengan `nvidia-smi` |
+| `Cannot find empty port` | Port 7860 terpakai. Tambahkan `--port 7861` di belakang perintah `app.py` |
+
+## Isi repo
 
 | Path | Isi |
 |---|---|
-| `prep_data.ipynb` | Notebook persiapan data (Colab), lihat catatan di bawah |
-| `data/raw/` | 8 CSV mentah Kaggle (ayam, ikan, kambing, sapi, tahu, telur, tempe, udang) |
-| `data/processed/` | `resep_bersih.csv`, `resep_terpilih.csv` |
-| `data/final/` | `train.jsonl`, `val.jsonl`, `test.jsonl` (format chat `messages`), `metadata_sampel.csv`, `config_dataset.json`, `system_prompt.txt` |
-| `data/evaluasi/` | 50 soal uji, rubrik penilaian, lembar skor manual |
-| `data/analisis/` | Ringkasan dan grafik per tahap |
-| `referensi/` | Panduan proyek dari dosen |
+| `prep_data.ipynb` | Pembersihan data, pembuatan percakapan, soal uji, dan evaluasi |
+| `data/raw/` | Resep mentah dari Kaggle |
+| `data/processed/`, `data/analisis/` | Resep bersih, ringkasan, dan grafik per tahap |
+| `data/final/` | `train`, `val`, `test` format chat, dan `system_prompt.txt` |
+| `data/evaluasi/` | 50 soal uji, rubrik, dan lembar skor kosong |
+| `training/` | Notebook QLoRA, log, kurva loss, jawaban sebelum dan sesudah ([README](training/README.md)) |
+| `deploy/` | Konversi GGUF, Modelfile, UI, dan evaluasi di Ollama |
+| `docs/` | Draf bab laporan dan screenshot |
 
 ## Data
-
-Salinan folder Drive kelompok per 19 Desember 2026.
 
 | | Jumlah |
 |---|---|
 | Resep mentah | 21.077 |
-| Resep bersih (semua dipakai) | 12.901, 9 kategori: ayam, ikan, kambing, sapi, tahu, telur, tempe, udang, lainnya |
-| Sampel train / val / test | 15.689 / 875 / 876 |
-| Soal uji | 50 (30 cara bikin, 10 dari bahan, 10 luar topik), semuanya dari split test |
+| Resep bersih, semua dipakai | 12.888 dalam 9 kategori |
+| Sampel train / val / test | 15.675 / 882 / 870 |
+| Contoh penolakan di train | 80 (0,51%) |
+| Soal uji | 50 dari split test: 30 cara bikin, 10 dari bahan, 10 luar topik |
 
-Sumber:
+| Dataset Kaggle | Lisensi |
+|---|---|
+| [canggih/indonesian-food-recipes](https://www.kaggle.com/datasets/canggih/indonesian-food-recipes) | CC0: Public Domain |
+| [nandarifqah/dataset-resep-makanan](https://www.kaggle.com/datasets/nandarifqah/dataset-resep-makanan) | Unknown |
+| [nandarifqah/final-nlp-resep-makanan](https://www.kaggle.com/datasets/nandarifqah/final-nlp-resep-makanan) | Unknown |
 
-| Dataset Kaggle | Lisensi | Keterangan |
+3.308 resep bersih (26%) berasal dari dua dataset berlisensi Unknown. File data ditandai `-text` di `.gitattributes` supaya Git tidak mengubah isinya.
+
+## Hasil fine-tuning
+
+QLoRA r=16, alpha=16, satu epoch di RTX 4050 Laptop. Skor otomatis pada 50 soal uji, dijalankan di Hugging Face sebelum model dikonversi:
+
+| | Model dasar | Fine-tuned |
 |---|---|---|
-| [canggih/indonesian-food-recipes](https://www.kaggle.com/datasets/canggih/indonesian-food-recipes) | CC0: Public Domain | Resep Cookpad, 8 CSV di `data/raw/` |
-| [nandarifqah/dataset-resep-makanan](https://www.kaggle.com/datasets/nandarifqah/dataset-resep-makanan) | Unknown | Tanpa URL dan Loves; kategori ditebak dari judul |
-| [nandarifqah/final-nlp-resep-makanan](https://www.kaggle.com/datasets/nandarifqah/final-nlp-resep-makanan) | Unknown | Sama seperti di atas |
+| Resep sesuai format | 7/40 | 36/40 |
+| Luar topik ditolak | 1/10 | 9/10 |
+| Terpotong di batas 768 token | 19/50 | 5/50 |
 
-Catatan:
+Sumber: `training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`. Skor di Ollama ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
-- `prep_data.ipynb` di repo ini masih versi lama (seleksi 500 resep per kategori berdasarkan Loves, tanpa dataset tambahan). Data di `data/` dihasilkan versi yang lebih baru dan belum diunggah. File mentah kedua dataset nandarifqah juga belum ada di `data/raw/`.
-- 3.312 resep (26%), termasuk seluruh kategori `lainnya`, berasal dari dua dataset berlisensi Unknown.
-- Contoh penolakan (luar topik) di train: 80 dari 15.689 sampel (0,51%).
-- Sebagian nama menu masih kotor, misalnya 57 judul memakai angka 2 untuk kata ulang ("Bola2 Ayam Isi Telur Puyuh", "Rica2 Daging Sapi").
-- File data ditandai `-text` di `.gitattributes` agar isinya tidak diubah Git (md5 `system_prompt.txt`: `25ea8b10828b4154d62bd787a01c644b`).
+## Membuat GGUF dari adapter
+
+Cukup dikerjakan satu orang, lalu file GGUF-nya dibagikan. Prosesnya di CPU, sekitar 1,5 menit, dan butuh 5 GB RAM serta 8 GB ruang sementara. Model dasar 16-bit (3,1 GB) diunduh otomatis dari Hugging Face kalau belum ada.
+
+```
+git clone --depth 1 --filter=blob:none --sparse --branch v1.2.0 https://github.com/ggml-org/llama.cpp ../llama.cpp
+git -C ../llama.cpp sparse-checkout set gguf-py conversion
+.venv\Scripts\python -m pip install -r deploy/requirements-konversi.txt
+.venv\Scripts\python deploy/konversi_gguf.py <folder lora_adapter> --llama-cpp ../llama.cpp
+```
+
+Skrip ini menolak adapter yang konfigurasinya berbeda dari `training/artifacts/handoff_config/`, lalu menggabungkannya ke model dasar dan mengkuantisasi ke Q4_K_M. Bobot dan GGUF tidak di-commit karena GitHub menolak file di atas 100 MiB.
+
+## Evaluasi di Ollama
+
+```
+.venv\Scripts\python deploy/evaluasi.py model_dasar
+.venv\Scripts\python deploy/evaluasi.py finetuned
+```
+
+Jawaban dan lembar skor ditulis ke `outputs/`. File di `data/` tidak diubah.
+
+## Batasan
+
+- Takaran, waktu masak, dan bahan bisa keliru. Cek ulang sebelum memasak.
+- Modelnya kecil (1,5 miliar parameter) dan hanya dilatih untuk resep Indonesia.

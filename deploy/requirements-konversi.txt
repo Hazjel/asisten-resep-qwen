@@ -1,0 +1,5 @@
+# Hanya untuk yang mengonversi adapter LoRA ke GGUF (deploy/konversi_gguf.py). Yang menjalankan demo tidak perlu.
+torch==2.5.1
+transformers==5.17.0
+peft==0.22.0
+sentencepiece==0.2.2
