@@ -252,7 +252,7 @@ Dijalankan dengan `.venv\Scripts\python deploy/evaluasi.py <model>`. Cara menghi
 
 Selisih waktunya bukan karena fine-tuning membuat model lebih cepat. Jawaban model fine-tuned lebih pendek (rata-rata 231 token, model dasar 331), dan model dasar diuji belakangan saat laptop sudah panas.
 
-Sebagai pembanding, inferensi di Hugging Face pada bab Fine-Tuning menghasilkan 7/40 dan 1/10 untuk model dasar, lalu 36/40 dan 9/10 untuk fine-tuned. Angka itu tidak bisa disandingkan langsung dengan tabel di atas, karena kuantisasi dan pengaturan pengulangannya berbeda.
+Sebagai pembanding, inferensi di Hugging Face pada bab Fine-Tuning menghasilkan 7/40 dan 1/10 untuk model dasar, lalu 36/40 dan 9/10 untuk fine-tuned. Angka itu tidak bisa disandingkan langsung dengan tabel di atas, karena kuantisasi dan pengaturan pengulangannya berbeda. Bab Fine-Tuning menulis 10/10 untuk penolakan: soal 46 memang ditolak, tetapi kalimatnya tidak dikenali pemeriksa otomatis.
 
 Kalimat pertanyaan pada empat soal (nomor 33, 34, 37, dan 40, semuanya tipe dari bahan) ternyata juga ada di data training dengan jawaban resep lain, karena pola kalimat dan bahannya kebetulan sama. Tanpa keempat soal itu, skor formatnya 9/36 untuk model dasar dan 36/36 untuk fine-tuned (di Hugging Face 6/36 dan 32/36), jadi kesimpulannya tidak berubah.
 
