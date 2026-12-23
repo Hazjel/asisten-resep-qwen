@@ -42,7 +42,7 @@ Ada dua model di Ollama: `resep-dasar` (sebelum fine-tuning) dan `resep-finetune
 | PEFT / Transformers / PyTorch | 0.22.0 / 5.17.0 / 2.5.1 | Hanya untuk konversi, `deploy/requirements-konversi.txt` |
 | llama.cpp | v1.2.0 | Hanya skrip konversinya, tidak perlu kompilasi |
 
-Ruang kosong yang diperlukan untuk demo sekitar 3 GB: dua model masing-masing 986 MB dan environment Python 250 MB. File GGUF di `models/` boleh dihapus setelah `ollama create`.
+Ruang kosong yang diperlukan untuk demo sekitar 3 GB: dua model masing-masing 986 MB dan environment Python 288 MB. File GGUF di `models/` boleh dihapus setelah `ollama create`.
 
 ## 3. Konversi Adapter ke GGUF
 
@@ -175,6 +175,8 @@ Semua perintah dijalankan dari folder repo. Di Linux/macOS, ganti `.venv\Scripts
 7. **Jalankan UI** dengan `.venv\Scripts\python deploy/app.py`, lalu buka http://127.0.0.1:7860.
 
 ![Tampilan awal](assets/dep01_ui_awal.png)
+
+Langkah 2, 3, 5, 6, dan 7 sudah dicoba dari hasil clone baru di PowerShell. Tanpa menghitung unduhan model dasar, pemasangannya selesai dalam 93 detik dan semua pemeriksaannya `OK`, kecuali `resep-finetuned` yang memang belum ada.
 
 ## 6. Antarmuka Gradio
 
