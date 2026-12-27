@@ -29,13 +29,18 @@ PARAMETER = set(re.findall(r"^PARAMETER (\S+) (.+?)\s*$", badan[0], re.M))
 assert {"temperature", "top_k", "top_p", "repeat_penalty", "repeat_last_n"} <= {nama for nama, _ in PARAMETER}
 print("1. Modelfile: OK")
 
-# 2. Riwayat Gradio (str atau list blok) -> pesan Ollama; statistik dan giliran gagal dibuang.
-riwayat = [{"role": "user", "content": [{"type": "text", "text": "resep tahu"}]},
+# 2. Riwayat Gradio (str atau list blok) -> resep terakhir buatan model itu saja, tanpa statistik.
+riwayat = [{"role": "user", "content": "resep tempe"},
+           {"role": "assistant", "content": "**Tempe Goreng**" + app.FOOTER + "resep-dasar · 1.0 dtk"},
+           {"role": "user", "content": [{"type": "text", "text": "resep tahu"}]},
            {"role": "assistant", "content": "**Tahu Goreng**" + app.FOOTER + "resep-dasar · 1.0 dtk"},
+           {"role": "user", "content": "politik"},
+           {"role": "assistant", "content": "Maaf, di luar topik." + app.FOOTER + "resep-dasar · 1.0 dtk"},
            {"role": "user", "content": "gagal"}, {"role": "assistant", "content": app.GAGAL + "server mati"}]
-assert app.ke_pesan(riwayat, "lagi") == [{"role": "user", "content": "resep tahu"},
-                                         {"role": "assistant", "content": "**Tahu Goreng**"},
-                                         {"role": "user", "content": "lagi"}]
+assert app.ke_pesan(riwayat, "lagi", "resep-dasar") == [{"role": "user", "content": "resep tahu"},
+                                                        {"role": "assistant", "content": "**Tahu Goreng**"},
+                                                        {"role": "user", "content": "lagi"}]
+assert app.ke_pesan(riwayat, "lagi", "resep-finetuned") == [{"role": "user", "content": "lagi"}]
 print("2. Riwayat chat: OK")
 
 # 3. Uji 50 soal: skor benar, lembar skor terisi tanpa menghapus kolom model lain.

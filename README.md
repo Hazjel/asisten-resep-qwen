@@ -50,7 +50,7 @@ Semua perintah dijalankan dari folder repo.
    .venv\Scripts\python deploy/test_app.py
    ```
 
-UI-nya punya tiga tab: **Chat** (dengan riwayat dan 8 pertanyaan contoh), **Perbandingan** (satu pertanyaan ke model dasar dan fine-tuned), dan **Uji 50 soal** (skor otomatis sebelum dan sesudah). Naskah demo ada di [docs/bab_deployment.md](docs/bab_deployment.md).
+UI-nya punya tiga tab: **Chat** (8 pertanyaan contoh; model mengingat satu giliran terakhir), **Perbandingan** (satu pertanyaan ke model dasar dan fine-tuned), dan **Uji 50 soal** (skor otomatis sebelum dan sesudah). Naskah demo ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
 ## Kalau ada masalah
 

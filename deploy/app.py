@@ -8,7 +8,7 @@ import time
 
 import gradio as gr
 
-from evaluasi import jalankan_soal_uji, tabel_skor
+from evaluasi import check_refusal, jalankan_soal_uji, tabel_skor
 from klien import MODELS, OUT_DIR, OllamaError, chat_stream, info
 
 FOOTER = "\n\n⏱ "
@@ -29,18 +29,20 @@ DEMO = [
 ]
 
 
-def ke_pesan(history, message):
-    """Riwayat Gradio (konten str atau list blok) -> pesan Ollama, tanpa baris statistik dan giliran yang gagal."""
-    pesan = []
-    for h in history:
-        isi = h["content"]
-        if isinstance(isi, list):
-            isi = "".join(b.get("text", "") for b in isi if isinstance(b, dict))
-        if h["role"] == "assistant" and isi.startswith(GAGAL):
-            pesan.pop()  # pertanyaan yang tidak sempat terjawab
-            continue
-        pesan.append({"role": h["role"], "content": isi.split(FOOTER)[0]})
-    return pesan + [{"role": "user", "content": message}]
+def ke_pesan(history, message, model):
+    """Riwayat Gradio -> pesan Ollama: giliran terakhir model ini yang bukan penolakan, lalu pertanyaan baru.
+
+    Data training hanya berisi satu tanya jawab, jadi riwayat lain mengganggu model fine-tuned: jawaban model dasar
+    disalinnya, dan setelah banyak giliran atau satu penolakan ia lebih sering keluar topik atau melewatkan daftar bahan
+    (docs/bab_deployment.md bagian 7.2).
+    """
+    isi = lambda h: h["content"] if isinstance(h["content"], str) else "".join(b.get("text", "") for b in h["content"])
+    giliran = []
+    for soal, jawaban in zip(history, history[1:]):
+        teks, _, statistik = isi(jawaban).partition(FOOTER)  # diawali nama model; kosong kalau gagal atau dihentikan
+        if jawaban["role"] == "assistant" and statistik.split(" ")[0] == model and not check_refusal(teks):
+            giliran = [{"role": "user", "content": isi(soal)}, {"role": "assistant", "content": teks}]
+    return giliran + [{"role": "user", "content": message}]
 
 
 def catat(tab, model, pertanyaan, t0, stats):
@@ -73,7 +75,7 @@ def tanya(tab, kunci, pesan):
 
 
 def chat_fn(message, history, kunci):  # harus fungsi generator (yield) agar Gradio menampilkan jawaban bertahap
-    yield from tanya("chat", kunci, ke_pesan(history, message))
+    yield from tanya("chat", kunci, ke_pesan(history, message, MODELS[kunci]))
 
 
 def banding_fn(pertanyaan):
