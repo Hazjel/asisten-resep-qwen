@@ -37,9 +37,9 @@ PARAMETER temperature 0.3
 PARAMETER top_k 20
 PARAMETER top_p 0.9
 PARAMETER num_predict 768
-PARAMETER num_ctx 4096
+PARAMETER num_ctx 2048
 # Mengurangi bumbu berulang. Penalti yang lebih kuat menghilangkan bahan inti, lihat docs/bab_deployment.md bagian 4.2.
-PARAMETER repeat_penalty 1.1
+PARAMETER repeat_penalty 1.12
 PARAMETER repeat_last_n 64
 PARAMETER stop "<|im_end|>"
 PARAMETER stop "<|im_start|>"

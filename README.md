@@ -4,13 +4,13 @@ Chatbot resep yang berjalan sepenuhnya di laptop, tanpa API berbayar. Model dasa
 
 Proyek 2 Fine-Tuning Local LLM, Kelompok 5: Mikhael (data dan evaluasi), Reevanza Abel (fine-tuning), Jian Hazel Sitorus (deployment).
 
-> **Status 23 Desember 2026.** Data, training, dan aplikasi sudah selesai, dan model fine-tuned sudah diuji di Ollama. File GGUF-nya (986 MB) belum diunggah. Untuk sementara, minta filenya ke Jian.
+> **Status 27 Desember 2026.** Data, training, dan aplikasi sudah selesai, dan model fine-tuned sudah diuji di Ollama. File GGUF-nya (986 MB) belum diunggah. Untuk sementara, minta filenya ke Jian.
 
 ![Tampilan aplikasi](docs/assets/dep01_ui_awal.png)
 
 ## Menjalankan demo
 
-Yang dibutuhkan: [Ollama](https://ollama.com/download) 0.40 ke atas, Python 3.11 ke atas, dan sekitar 3 GB ruang kosong di luar Ollama. GPU tidak wajib: satu jawaban rata-rata selesai dalam 1,5 detik di RTX 3060 Laptop, atau sekitar 7 detik di CPU saja. Diuji di Windows 11 dengan Ollama 0.40.25.
+Yang dibutuhkan: [Ollama](https://ollama.com/download) 0.40 ke atas, Python 3.11 ke atas, dan sekitar 3 GB ruang kosong di luar Ollama. GPU tidak wajib: satu jawaban rata-rata selesai dalam 1,5 detik di RTX 3060 Laptop, atau sekitar 7 detik di CPU saja. Diuji di Windows 11 dengan Ollama 0.40.25 dan 0.40.26.
 
 Semua perintah dijalankan dari folder repo.
 
@@ -50,7 +50,7 @@ Semua perintah dijalankan dari folder repo.
    .venv\Scripts\python deploy/test_app.py
    ```
 
-UI-nya punya tiga tab: **Chat** (8 pertanyaan contoh; model mengingat satu giliran terakhir), **Perbandingan** (satu pertanyaan ke model dasar dan fine-tuned), dan **Uji 50 soal** (skor otomatis sebelum dan sesudah). Naskah demo ada di [docs/bab_deployment.md](docs/bab_deployment.md).
+UI-nya punya empat tab: **Chat** (5 pertanyaan contoh; model mengingat satu giliran terakhir), **Opsi Menu dari Bahan** (tulis bahan yang ada, pilih menunya, lalu model fine-tuned menulis resepnya), **Perbandingan** (satu pertanyaan ke model dasar dan fine-tuned), dan **Uji 50 soal** (skor otomatis sebelum dan sesudah). Naskah demo ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
 ## Kalau ada masalah
 
@@ -105,7 +105,7 @@ QLoRA r=16, alpha=16, satu epoch di RTX 4050 Laptop. Skor otomatis pada 50 soal 
 | Luar topik ditolak | 1/10 | 9/10 | 2/10 | 10/10 |
 | Terpotong di batas 768 token | 19/50 | 5/50 | 1/50 | 0/50 |
 
-Kolom *notebook* dijalankan di Hugging Face sebelum model dikonversi (`training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`). Kolom *Ollama* memakai model yang sama dengan demo. Rinciannya ada di [docs/bab_deployment.md](docs/bab_deployment.md).
+Kolom *notebook* dijalankan di Hugging Face sebelum model dikonversi (`training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`). Kolom *Ollama* memakai model yang sama dengan demo, tetapi masih diukur dengan `repeat_penalty` 1.1; sekarang nilainya 1.12. Rinciannya ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
 Skor ini hanya mengukur bentuk jawaban. Isi resepnya masih bisa keliru, misalnya Roti Goreng Tuna tanpa tuna.
 

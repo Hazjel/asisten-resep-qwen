@@ -22,7 +22,8 @@ from package_handoff import check_format_recipe, check_refusal  # noqa: E402
 OPSI_UJI = {"seed": 42}
 # (repeat_penalty, repeat_last_n, frequency_penalty). Bawaan Ollama hanya melihat 64 token terakhir, padahal pengulangan
 # di jawaban fine-tuned ada yang bersiklus 66-96 token. frequency_penalty bertambah setiap kali token yang sama muncul.
-KISI = [(1.05, 64, 0), (1.1, 64, 0), (1.15, 64, 0), (1.1, 256, 0), (1.15, 256, 0), (1.1, 256, 0.1), (1.1, 256, 0.2)]
+KISI = [(1.05, 64, 0), (1.1, 64, 0), (1.12, 64, 0), (1.15, 64, 0),
+        (1.1, 256, 0), (1.15, 256, 0), (1.1, 256, 0.1), (1.1, 256, 0.2)]
 
 
 def baca_jsonl(path):

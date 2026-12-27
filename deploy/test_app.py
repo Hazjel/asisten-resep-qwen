@@ -1,6 +1,6 @@
 """Cek cepat:  python deploy/test_app.py
 
-Bagian 1-4 jalan tanpa Ollama. Bagian 5 memeriksa model yang sudah terpasang di Ollama laptop ini.
+Bagian 1-5 jalan tanpa Ollama. Bagian 6 memeriksa model yang sudah terpasang di Ollama laptop ini.
 """
 import csv
 import hashlib
@@ -79,7 +79,28 @@ with tempfile.TemporaryDirectory() as d:
     evaluasi.DATA_DIR, evaluasi.OUT_DIR, evaluasi.chat_once = asli
 print("3. Uji 50 soal dan skor: OK")
 
-# 4. Kegagalan Ollama menjadi petunjuk di UI, bukan kotak "Error".
+# 4. Bahan -> pilihan menu: paling banyak bahan cocok dulu, lalu yang disebut di nama menu, lalu yang paling disukai.
+with tempfile.TemporaryDirectory() as d:
+    (Path(d) / "processed").mkdir()
+    with open(Path(d) / "processed" / "resep_bersih.csv", "w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([["nama_menu", "bahan", "Loves"],
+                                 ["Tempe Goreng", '["1 papan tempe", "3 butir kemiri"]', "999"],
+                                 ["Stek Tempe", '["tempe", "telur", "kecap manis"]', "900"],
+                                 ["Oseng Tempe Telur", '["tempe", "2 butir telor", "Kecap manis"]', "1"],
+                                 ["Mie Ayam", '["mie", "ayam"]', "5"]])
+    asli, app.DATA_DIR = app.DATA_DIR, Path(d)
+    app.resep_bersih.cache_clear()
+    assert app.cari_menu("Tempe, telur dan kecap") == [("Oseng Tempe Telur (3/3 bahan)", "Oseng Tempe Telur"),
+                                                       ("Stek Tempe (3/3 bahan)", "Stek Tempe"),
+                                                       ("Tempe Goreng (1/3 bahan)", "Tempe Goreng")]
+    assert app.cari_menu("tempe telur") == app.cari_menu("tempe, telur"), "lupa koma tetap jalan"
+    assert app.cari_menu("mi") == [("Mie Ayam (1/1 bahan)", "Mie Ayam")], "mi = mie, tetapi bukan bagian dari kemiri"
+    assert len(app.cari_menu("tempe", 1)) == 1 and app.cari_menu("durian") == app.cari_menu(" , ") == []
+    app.DATA_DIR = asli
+    app.resep_bersih.cache_clear()
+print("4. Opsi menu dari bahan: OK")
+
+# 5. Kegagalan Ollama menjadi petunjuk di UI, bukan kotak "Error".
 class OllamaPalsu(BaseHTTPRequestHandler):
     def do_POST(self):
         model = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["model"]
@@ -108,9 +129,9 @@ server.server_close()
 assert list(app.tanya("chat", "finetuned", [{"role": "user", "content": "x"}]))[-1].startswith(
     app.GAGAL + "Tidak bisa terhubung ke Ollama")
 klien.OLLAMA_URL, klien.MODELS["finetuned"] = url_asli, model_asli
-print("4. Penanganan error: OK")
+print("5. Penanganan error: OK")
 
-# 5. Model di laptop ini: kuantisasi, SYSTEM, dan prompt yang benar-benar dikirim sama dengan saat training.
+# 6. Model di laptop ini: kuantisasi, SYSTEM, dan prompt yang benar-benar dikirim sama dengan saat training.
 from jinja2 import Environment  # noqa: E402  (ikut terpasang bersama Gradio)
 
 system = (klien.ROOT / "data" / "final" / "system_prompt.txt").read_text(encoding="utf-8")
@@ -122,7 +143,7 @@ for model in klien.MODELS.values():
     try:
         rincian = klien.info(model)
     except klien.OllamaError as e:
-        print(f"5. {model}: DILEWATI. {e}")
+        print(f"6. {model}: DILEWATI. {e}")
         continue
     assert rincian["details"]["quantization_level"] == "Q4_K_M", rincian["details"]
     assert md5(rincian["system"]) == MD5_TRAINING, "SYSTEM beda, ulangi ollama create"
@@ -132,4 +153,4 @@ for model in klien.MODELS.values():
         prompt = json.load(r).get("_debug_info", {}).get("rendered_template")
     harus = template.render(messages=[{"role": "system", "content": system}, *chat], add_generation_prompt=True)
     assert prompt == harus, f"Prompt beda dengan training:\n{prompt!r}\n{harus!r}"
-    print(f"5. {model}: OK (Q4_K_M, SYSTEM dan prompt sama dengan training)")
+    print(f"6. {model}: OK (Q4_K_M, SYSTEM dan prompt sama dengan training)")
