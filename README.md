@@ -4,7 +4,7 @@ Chatbot resep yang berjalan sepenuhnya di laptop, tanpa API berbayar. Model dasa
 
 Proyek 2 Fine-Tuning Local LLM, Kelompok 5: Mikhael (data dan evaluasi), Reevanza Abel (fine-tuning), Jian Hazel Sitorus (deployment).
 
-> **Status 27 Desember 2026.** Data, training, dan aplikasi sudah selesai, dan model fine-tuned sudah diuji di Ollama. File GGUF-nya (986 MB) belum diunggah. Untuk sementara, minta filenya ke Jian.
+> **Status 28 Desember 2026.** Data, training, dan aplikasi sudah selesai, dan model fine-tuned sudah diuji di Ollama. File GGUF-nya (986 MB) ada di [halaman Release](https://github.com/Hazjel/asisten-resep-qwen/releases).
 
 ![Tampilan aplikasi](docs/assets/dep01_ui_awal.png)
 
@@ -28,11 +28,14 @@ Semua perintah dijalankan dari folder repo.
    ollama create resep-dasar -f deploy/Modelfile.dasar
    ```
 
-3. Pasang model fine-tuned. Buat folder `models/`, taruh `asisten-resep-qwen25-1.5b-q4_k_m.gguf` di dalamnya, lalu jalankan perintah di bawah. Tanpa file ini aplikasinya tetap jalan, tetapi hanya dengan model dasar.
+3. Unduh model fine-tuned (986 MB) ke folder `models/`, lalu pasang. Tanpa file ini aplikasinya tetap jalan, tetapi hanya dengan model dasar.
 
    ```
+   curl.exe -L --create-dirs -o models/asisten-resep-qwen25-1.5b-q4_k_m.gguf https://github.com/Hazjel/asisten-resep-qwen/releases/download/v1.0/asisten-resep-qwen25-1.5b-q4_k_m.gguf
    ollama create resep-finetuned -f deploy/Modelfile.finetuned
    ```
+
+   Di Linux/macOS, ganti `curl.exe` dengan `curl`.
 
 4. Pasang UI dan jalankan.
 
@@ -111,7 +114,7 @@ Skor ini hanya mengukur bentuk jawaban. Isi resepnya masih bisa keliru, misalnya
 
 ## Membuat GGUF dari adapter
 
-Cukup dikerjakan satu orang, lalu file GGUF-nya dibagikan. Prosesnya di CPU, sekitar 1 menit, dan butuh 5 GB RAM serta 8 GB ruang sementara. Model dasar 16-bit (3,1 GB) diunduh otomatis dari Hugging Face kalau belum ada.
+Tidak perlu dikerjakan kalau hanya ingin memakai aplikasinya, karena GGUF-nya sudah ada di [halaman Release](https://github.com/Hazjel/asisten-resep-qwen/releases). Prosesnya di CPU, sekitar 1 menit, dan butuh 5 GB RAM serta 8 GB ruang sementara. Model dasar 16-bit (3,1 GB) diunduh otomatis dari Hugging Face kalau belum ada.
 
 ```
 git clone --depth 1 --filter=blob:none --sparse --branch v1.2.0 https://github.com/ggml-org/llama.cpp ../llama.cpp

@@ -1,6 +1,6 @@
 # Bab Z — Instalasi, Deployment, & Panduan Demo
 
-> **Status Dokumen**: Draf oleh Jian Hazel Sitorus (Deployment & Integration Specialist, Kelompok 5), 27 Desember 2026. Angka di bab ini diukur langsung di laptop pada bagian 2, kecuali yang dirujuk dari bab Fine-Tuning. Yang belum ada hanya tempat unduh file GGUF untuk anggota lain (bagian 5, langkah 4).
+> **Status Dokumen**: Draf oleh Jian Hazel Sitorus (Deployment & Integration Specialist, Kelompok 5), 28 Desember 2026. Angka di bab ini diukur langsung di laptop pada bagian 2, kecuali yang dirujuk dari bab Fine-Tuning.
 
 ## 1. Gambaran Deployment
 
@@ -181,13 +181,14 @@ Semua perintah dijalankan dari folder repo. Di Linux/macOS, ganti `.venv\Scripts
    ollama create resep-dasar -f deploy/Modelfile.dasar
    ```
 
-4. **Pasang model fine-tuned.** Buat folder `models/`, taruh `asisten-resep-qwen25-1.5b-q4_k_m.gguf` di dalamnya, lalu:
+4. **Pasang model fine-tuned.** File GGUF-nya (986 MB) diunduh dari halaman Release repo. Di Linux/macOS, ganti `curl.exe` dengan `curl`.
 
    ```
+   curl.exe -L --create-dirs -o models/asisten-resep-qwen25-1.5b-q4_k_m.gguf https://github.com/Hazjel/asisten-resep-qwen/releases/download/v1.0/asisten-resep-qwen25-1.5b-q4_k_m.gguf
    ollama create resep-finetuned -f deploy/Modelfile.finetuned
    ```
 
-   File ini (986 MB) belum diunggah. Untuk sementara, minta ke Jian dan cocokkan sha256-nya dengan bagian 3.4: `certutil -hashfile models\asisten-resep-qwen25-1.5b-q4_k_m.gguf SHA256`.
+   Kalau `ollama create` gagal, unduhannya mungkin tidak utuh. Cocokkan sha256-nya dengan bagian 3.4: `certutil -hashfile models\asisten-resep-qwen25-1.5b-q4_k_m.gguf SHA256`.
 
 5. **Pasang UI.**
 
@@ -423,4 +424,4 @@ Sebutkan juga batasannya saat demo: takaran dan bahan bisa salah, dan jawaban bi
 3. `evaluasi.py finetuned --kalibrasi`. Kalau nilai terbaiknya berubah, tulis di kedua Modelfile dan buat ulang kedua model (4.2).
 4. Jalankan `evaluasi.py` untuk model yang berubah dan perbarui tabel 7.1.
 5. Coba pertanyaan contoh di tab Chat dan Perbandingan, lalu ambil ulang screenshot.
-6. Bagikan file GGUF yang baru ke semua anggota.
+6. Unggah file GGUF yang baru sebagai rilis baru di GitHub, lalu perbarui tautannya di README dan bagian 5.
