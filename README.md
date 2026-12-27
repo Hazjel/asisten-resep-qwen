@@ -10,7 +10,7 @@ Proyek 2 Fine-Tuning Local LLM, Kelompok 5: Mikhael (data dan evaluasi), Reevanz
 
 ## Menjalankan demo
 
-Yang dibutuhkan: [Ollama](https://ollama.com/download) 0.40 ke atas, Python 3.11 ke atas, dan sekitar 3 GB ruang kosong di luar Ollama. GPU tidak wajib: satu jawaban rata-rata selesai dalam 1,5 detik di RTX 3060 Laptop, atau sekitar 7 detik di CPU saja. Diuji di Windows 11 dengan Ollama 0.40.25 dan 0.40.26.
+Yang dibutuhkan: [Ollama](https://ollama.com/download) 0.40 ke atas, Python 3.11 ke atas, dan sekitar 3 GB ruang kosong di luar Ollama. GPU tidak wajib: satu jawaban rata-rata selesai dalam 1,5 detik di RTX 3060 Laptop (3,2 detik saat laptop panas), atau sekitar 7 detik di CPU saja. Diuji di Windows 11 dengan Ollama 0.40.25 dan 0.40.26.
 
 Semua perintah dijalankan dari folder repo.
 
@@ -101,11 +101,11 @@ QLoRA r=16, alpha=16, satu epoch di RTX 4050 Laptop. Skor otomatis pada 50 soal 
 
 | | Model dasar (notebook) | Fine-tuned (notebook) | Model dasar (Ollama) | Fine-tuned (Ollama) |
 |---|---|---|---|---|
-| Resep sesuai format | 7/40 | 36/40 | 13/40 | 40/40 |
+| Resep sesuai format | 7/40 | 36/40 | 14/40 | 40/40 |
 | Luar topik ditolak | 1/10 | 9/10 | 2/10 | 10/10 |
-| Terpotong di batas 768 token | 19/50 | 5/50 | 1/50 | 0/50 |
+| Terpotong di batas 768 token | 19/50 | 5/50 | 5/50 | 0/50 |
 
-Kolom *notebook* dijalankan di Hugging Face sebelum model dikonversi (`training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`). Kolom *Ollama* memakai model yang sama dengan demo, tetapi masih diukur dengan `repeat_penalty` 1.1; sekarang nilainya 1.12. Rinciannya ada di [docs/bab_deployment.md](docs/bab_deployment.md).
+Kolom *notebook* dijalankan di Hugging Face sebelum model dikonversi (`training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`). Kolom *Ollama* memakai model yang sama dengan demo. Rinciannya ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
 Skor ini hanya mengukur bentuk jawaban. Isi resepnya masih bisa keliru, misalnya Roti Goreng Tuna tanpa tuna.
 
