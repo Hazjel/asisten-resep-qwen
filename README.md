@@ -106,11 +106,12 @@ QLoRA r=16, alpha=16, satu epoch di RTX 4050 Laptop. Skor otomatis pada 50 soal 
 |---|---|---|---|---|
 | Resep sesuai format | 7/40 | 36/40 | 14/40 | 40/40 |
 | Luar topik ditolak | 1/10 | 9/10 | 2/10 | 10/10 |
+| ROUGE-L (kemiripan dengan resep asli) | 0,131 | 0,275 | 0,183 | 0,254 |
 | Terpotong di batas 768 token | 19/50 | 5/50 | 5/50 | 0/50 |
 
 Kolom *notebook* dijalankan di Hugging Face sebelum model dikonversi (`training/artifacts/baseline_50_soal.csv` dan `finetuned_50_soal.csv`). Kolom *Ollama* memakai model yang sama dengan demo. Rinciannya ada di [docs/bab_deployment.md](docs/bab_deployment.md).
 
-Skor ini hanya mengukur bentuk jawaban. Isi resepnya masih bisa keliru, misalnya Roti Goreng Tuna tanpa tuna.
+Skor ini tidak menilai apakah resepnya benar. Isinya masih bisa keliru, misalnya Roti Goreng Tuna tanpa tuna.
 
 ## Membuat GGUF dari adapter
 

@@ -254,12 +254,13 @@ Tab ini diuji dengan 6 kombinasi bahan, masing-masing 5 menu. Ke-30 resepnya ses
 
 ### 7.1 Skor otomatis di Ollama
 
-Dijalankan dengan `.venv\Scripts\python deploy/evaluasi.py <model>`. Cara menghitungnya sama dengan bab Fine-Tuning (`training/package_handoff.py`).
+Dijalankan dengan `.venv\Scripts\python deploy/evaluasi.py <model>`. Cara menghitungnya sama dengan bab Fine-Tuning (`training/package_handoff.py`). ROUGE-L tidak dicetak skrip itu, tetapi dihitung dari jawaban yang sama dengan fungsi `rouge_l_f1` di `prep_data.ipynb`.
 
 | Ukuran | Model dasar | Fine-tuned |
 |---|---|---|
 | Resep sesuai format | 14/40 | 40/40 |
 | Luar topik ditolak | 2/10 | 10/10 |
+| ROUGE-L, rata-rata 40 soal resep | 0,183 | 0,254 |
 | Resep malah ditolak | 1/40 | 0/40 |
 | Resep dengan baris berulang | 8/40 | 1/40 |
 | Terpotong di batas 768 token | 5/50 | 0/50 |
@@ -267,11 +268,13 @@ Dijalankan dengan `.venv\Scripts\python deploy/evaluasi.py <model>`. Cara menghi
 
 Selisih waktunya bukan karena fine-tuning membuat model lebih cepat, tetapi karena jawabannya lebih pendek (rata-rata 222 token, model dasar 373). Kedua pengujian dimulai saat suhu GPU di bawah 68 °C.
 
-Sebagai pembanding, inferensi di Hugging Face pada bab Fine-Tuning menghasilkan 7/40 dan 1/10 untuk model dasar, lalu 36/40 dan 9/10 untuk fine-tuned. Angka itu tidak bisa disandingkan langsung dengan tabel di atas, karena kuantisasi dan pengaturan pengulangannya berbeda. Bab Fine-Tuning menulis 10/10 untuk penolakan: soal 46 memang ditolak, tetapi kalimatnya tidak dikenali pemeriksa otomatis.
+ROUGE-L mengukur kemiripan kata dengan resep acuan, dari 0 sampai 1. Nilai model fine-tuned lebih tinggi pada 37 dari 40 soal. Acuannya hanya satu resep per soal, jadi resep lain yang benar pun bisa bernilai rendah.
+
+Sebagai pembanding, inferensi di Hugging Face pada bab Fine-Tuning menghasilkan 7/40 dan 1/10 untuk model dasar, lalu 36/40 dan 9/10 untuk fine-tuned. ROUGE-L-nya 0,131 dan 0,275. Angka-angka itu tidak bisa disandingkan langsung dengan tabel di atas, karena kuantisasi dan pengaturan pengulangannya berbeda. Bab Fine-Tuning menulis 10/10 untuk penolakan: soal 46 memang ditolak, tetapi kalimatnya tidak dikenali pemeriksa otomatis.
 
 Kalimat pertanyaan pada empat soal (nomor 33, 34, 37, dan 40, semuanya tipe dari bahan) ternyata juga ada di data training dengan jawaban resep lain, karena pola kalimat dan bahannya kebetulan sama. Tanpa keempat soal itu, skor formatnya 11/36 untuk model dasar dan 36/36 untuk fine-tuned (di Hugging Face 6/36 dan 32/36), jadi kesimpulannya tidak berubah.
 
-Skor di atas hanya mengukur bentuk jawaban, bukan isinya. Setelah dibaca satu per satu, sebagian resep dari model fine-tuned masih keliru:
+Skor di atas tidak menilai apakah resepnya benar. Setelah dibaca satu per satu, sebagian resep dari model fine-tuned masih keliru:
 
 - Tiga dari sepuluh saran menu tidak mencantumkan semua bahan yang diminta (soal 31, 34, dan 35). Contohnya, pertanyaan "wortel sama telur" dijawab dengan Lumpia Telor tanpa wortel.
 - Ada resep yang tidak cocok dengan namanya: Roti Goreng Tuna tanpa tuna, Telor Balado Terasi tanpa terasi, dan Rempeyek Kacang yang memakai 250 gram daging kambing.
