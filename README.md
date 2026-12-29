@@ -138,5 +138,6 @@ Jawaban dan lembar skor ditulis ke `outputs/`. File di `data/` tidak diubah.
 ## Batasan
 
 - Takaran, waktu masak, dan bahan bisa keliru. Cek ulang sebelum memasak.
+- Benda yang bukan makanan, misalnya sabun atau semen, tetap dibuatkan resep. Jangan diikuti.
 - Modelnya kecil (1,5 miliar parameter) dan hanya dilatih untuk resep Indonesia.
 - Permintaan mengubah resep belum tentu dituruti. Versi "tidak pedas" misalnya masih memakai cabai.

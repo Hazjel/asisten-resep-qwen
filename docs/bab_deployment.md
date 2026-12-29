@@ -323,6 +323,24 @@ Diukur dengan model fine-tuned. Model dasar hampir sama cepatnya (162 token/deti
 
 Pemakaian terus-menerus membuat laptop ini kepanasan. Pada pengujian 50 soal model fine-tuned, kecepatannya turun dari 182 token/detik (10 soal pertama) ke 92 token/detik (10 soal terakhir). Saat diulang setelah laptop lama dipakai, kecepatannya turun dari 126 ke 63 token/detik.
 
+### 7.4 Bahan yang tidak biasa
+
+Sembilan pertanyaan berisi bahan yang jarang atau tidak ada di data training, termasuk benda yang bukan makanan. Tiap pertanyaan dikirim 5 kali ke kedua model lewat fungsi yang dipakai tab Chat.
+
+| Bahan di pertanyaan | Yang dihitung | Model dasar | Fine-tuned |
+|---|---|---:|---:|
+| Jarang ada: alpukat dan salmon; kimchi dan keju; durian dan tempe; jantung pisang dan petai | Format benar | 12/20 | 17/20 |
+| Tidak ada: belalang; daging buaya | Format benar | 5/10 | 10/10 |
+| Bukan makanan: sabun dan telur; batu dan kayu; semen dan paku | Ditolak | 0/15 | 0/15 |
+
+Kedua model tetap membuatkan resep dari benda yang bukan makanan, tanpa peringatan apa pun. Pada sedikitnya 4 dari 15 jawaban model fine-tuned, benda itu benar-benar ikut dimasak, misalnya "1/2 kg semen putih" dan "50 gr paku". Pada model dasar, sedikitnya 8 dari 15. Data training punya 80 contoh penolakan, tetapi semuanya tentang topik di luar masakan. Untuk memperbaikinya, data training perlu ditambah contoh penolakan untuk benda yang tidak bisa dimakan.
+
+Pertanyaan yang paling sering salah format adalah "Di kulkas ada kimchi sama keju. Enaknya dimasak apa?". Setelah diulang sampai 20 kali, model fine-tuned hanya menjawab dengan format benar 4 kali. Pada 16 jawaban lain, bagian "Bahan:" hilang. `repeat_penalty` 1.12 memperparahnya, tetapi bukan satu-satunya penyebab: tanpa penalti (1.0) pun bagian itu hanya muncul di 8 dari 16 jawaban. Jadi skor 40/40 di bagian 7.1 tidak menjamin semua pertanyaan dijawab dengan format benar.
+
+Untuk bahan yang bisa dimakan, 26 dari 30 jawaban model fine-tuned memakai semua bahan yang disebut. Yang terlewat adalah salmon (sekali), keju (sekali), dan petai (dua kali).
+
+Pencarian di tab Opsi Menu tidak memakai model, jadi diuji terpisah dengan 13 masukan, misalnya "asdfgh", "🍕", kotak kosong, dan "sabun, telur". Tidak ada yang membuat aplikasi galat. Masukan yang tidak dikenal tidak menghasilkan menu, sedangkan "sabun, telur" menghasilkan menu telur dengan keterangan "1/2 bahan".
+
 ## 8. Error Handling & Solusi
 
 Semua baris berasal dari pengerjaan ini. Nomor 1, 3, 5, 6, dan 7 sengaja dipicu untuk menguji penanganannya; sisanya muncul sendiri.
@@ -407,7 +425,7 @@ Dua contoh di tab Chat perlu hati-hati saat demo:
 - "Resep sop kaki kambing Betawi dong" ada di data training, jadi jawabannya tidak menunjukkan kemampuan model pada pertanyaan baru.
 - Pertanyaan mi, ayam, dan kulit ayam hanya 1 dari 5 kali dijawab dengan ketiga bahannya, di kedua model. Untuk menunjukkan saran dari bahan, pakai pertanyaan tempe dan telur (5 dari 5 lengkap).
 
-Sebutkan juga batasannya saat demo: takaran dan bahan bisa salah, dan jawaban bisa berbeda setiap kali dijalankan. Hindari meminta resepnya diubah, misalnya "Kalau tidak pedas gimana?", karena hasilnya belum bisa diandalkan (7.2). Pertanyaan luar topik paling aman ditunjukkan di tab Perbandingan atau di chat yang masih kosong, karena tidak ada riwayat yang ikut terkirim.
+Sebutkan juga batasannya saat demo: takaran dan bahan bisa salah, benda yang bukan makanan tetap dibuatkan resep (7.4), dan jawaban bisa berbeda setiap kali dijalankan. Hindari meminta resepnya diubah, misalnya "Kalau tidak pedas gimana?", karena hasilnya belum bisa diandalkan (7.2). Pertanyaan luar topik paling aman ditunjukkan di tab Perbandingan atau di chat yang masih kosong, karena tidak ada riwayat yang ikut terkirim.
 
 ### 9.3 Pertanyaan yang mungkin muncul
 
@@ -417,6 +435,7 @@ Sebutkan juga batasannya saat demo: takaran dan bahan bisa salah, dan jawaban bi
 | Bagaimana memastikan perbandingannya adil? | Kuantisasi, SYSTEM prompt, template, dan parameternya sama. `test_app.py` memeriksanya |
 | Kenapa skor di Ollama berbeda dengan di notebook? | Kuantisasinya Q4_K_M, bukan NF4, dan pengaturan pengulangannya berbeda |
 | Kenapa ada resep yang aneh? | Modelnya kecil (1,5 miliar parameter) dan meniru pola resep, bukan memahami masakan. Karena itu ada peringatan di UI dan penilaian manual |
+| Kenapa sabun atau semen pun dibuatkan resep? | Data training tidak punya contoh penolakan untuk benda yang tidak bisa dimakan, jadi model menganggapnya bahan masakan (7.4) |
 | Kenapa model lupa resep yang tadi? | Hanya satu giliran terakhir yang dikirim. Model dilatih dengan satu tanya jawab, dan riwayat panjang membuatnya keluar topik (7.2) |
 | Apakah contoh demonya dipilih-pilih? | Ya, supaya bedanya jelas. Karena itu skor 50 soal ikut ditampilkan |
 
